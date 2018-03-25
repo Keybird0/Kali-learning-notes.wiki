@@ -3,8 +3,10 @@
 
 ##### [首页](/Keybird0/Kali-learning-notes/wiki)
 
-##### Kali介绍及安装
+##### 前言
 - [法律法规](/Keybird0/Kali-learning-notes/wiki/法律法规 "法律法规")
+
+##### Kali介绍及安装
 - [渗透测试及Kali简介](/Keybird0/Kali-learning-notes/wiki/渗透测试及Kali简介 "渗透测试及Kali简介")
 - [Kali安装](/Keybird0/Kali-learning-notes/wiki/Kali安装 "Kali安装")
 - [熟悉Kali环境](/Keybird0/Kali-learning-notes/wiki/熟悉Kali环境 "熟悉Kali环境")
@@ -47,7 +49,7 @@
 - [扫描发现工具](/Keybird0/Kali-learning-notes/wiki/扫描发现工具 "扫描发现工具")
 
 ##### 缓冲区溢出
-- [简介](/Keybird0/Kali-learning-notes/wiki/简介 "简介")
+- [简介](/Keybird0/Kali-learning-notes/wiki/简介%20%20 "简介")
 - [Windows程序实例](/Keybird0/Kali-learning-notes/wiki/Windows程序实例 "Windows程序实例")
 - [Linux程序实例](/Keybird0/Kali-learning-notes/wiki/Linux程序实例 "Linux程序实例")
 
@@ -105,9 +107,9 @@
 ##### 流量操作与隧道
 
 ##### 拒绝服务
-- [简介](/Keybird0/Kali-learning-notes/wiki/简介%20 "简介")
-- [攻击类型及原理](/Keybird0/Kali-learning-notes/wiki/攻击类型及原理 "攻击类型及原理")
-- [拒绝服务攻击工具](/Keybird0/Kali-learning-notes/wiki/拒绝服务攻击工具 "拒绝服务攻击工具")
+- [简介](/Keybird0/Kali-learning-notes/wiki/简介%20%20%20 "简介")
+- [攻击类型及原理和工具](/Keybird0/Kali-learning-notes/wiki/攻击类型及原理和工具 "攻击类型及原理和工具")
+- [拒绝服务攻击其它工具](/Keybird0/Kali-learning-notes/wiki/拒绝服务攻击其它工具 "拒绝服务攻击其它工具")
 
 ##### 免杀
 - [杀毒及免杀原理](/Keybird0/Kali-learning-notes/wiki/杀毒及免杀原理 "杀毒及免杀原理")
@@ -118,16 +120,18 @@
 - [Metasploit简介](/Keybird0/Kali-learning-notes/wiki/Metasploit简介 "Metasploit简介")
 - [基本使用](/Keybird0/Kali-learning-notes/wiki/基本使用 "基本使用")
 - [信息收集](/Keybird0/Kali-learning-notes/wiki/信息收集 "信息收集")
-- [漏洞发现](/Keybird0/Kali-learning-notes/wiki/漏洞发现 "漏洞发现")
+- [弱点发现](/Keybird0/Kali-learning-notes/wiki/弱点发现 "弱点发现")
 - [客户端渗透](/Keybird0/Kali-learning-notes/wiki/客户端渗透 "客户端渗透")
 - [后渗透测试利用](/Keybird0/Kali-learning-notes/wiki/后渗透测试利用 "后渗透测试利用")
 - [Armitage图形前端](/Keybird0/Kali-learning-notes/wiki/Armitage图形前端 "Armitage图形前端")
 - [社会工程学](/Keybird0/Kali-learning-notes/wiki/社会工程学 "社会工程学")
 
-##### 计算机取证
-- [关于计算机取证](/Keybird0/Kali-learning-notes/wiki/关于计算机取证 "关于计算机取证")
-- [活取证](/Keybird0/Kali-learning-notes/wiki/活取证 "活取证")
-- [死取证](/Keybird0/Kali-learning-notes/wiki/死取证 "死取证")
+##### 取证
+- **计算机取证**
+    - [关于计算机取证](/Keybird0/Kali-learning-notes/wiki/关于计算机取证 "关于计算机取证")
+    - [活取证](/Keybird0/Kali-learning-notes/wiki/活取证 "活取证")
+    - [死取证](/Keybird0/Kali-learning-notes/wiki/死取证 "死取证")
+- **流量取证**
 
 
 ﹊﹊﹊﹊﹊﹊﹊﹊﹊﹊  
