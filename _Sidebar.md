@@ -22,6 +22,7 @@
 - [WireShark与TcpDump](/Keybird0/Kali-learning-notes/wiki/WireShark与TcpDump "WireShark与TcpDump")
 - [scapy专题](/Keybird0/Kali-learning-notes/wiki/scapy专题 "scapy专题")
 - [nmap专题](/Keybird0/Kali-learning-notes/wiki/nmap专题 "nmap专题")
+- [iptables](/Keybird0/Kali-learning-notes/wiki/iptables "iptables")
 - [其它基础工具](/Keybird0/Kali-learning-notes/wiki/其它基础工具 "其它基础工具")
 
 ##### 被动信息收集
@@ -76,7 +77,10 @@
 - **扫描工具**
     - [Nikto](/Keybird0/Kali-learning-notes/wiki/Nikto "Nikto")
     - [owasp-Zap](/Keybird0/Kali-learning-notes/wiki/owasp-Zap "owasp-Zap")
+    - [Burpsuite](/Keybird0/Kali-learning-notes/wiki/Burpsuite "Burpsuite")
     - [SQLMAP](/Keybird0/Kali-learning-notes/wiki/SQLMAP "SQLMAP")
+    - [Acunetix](/Keybird0/Kali-learning-notes/wiki/Acunetix "Acunetix")
+    - [AppScan](/Keybird0/Kali-learning-notes/wiki/AppScan "AppScan")
 - **手动漏洞挖掘**
     - [手动漏洞挖掘简介](/Keybird0/Kali-learning-notes/wiki/手动漏洞挖掘简介 "手动漏洞挖掘简介")
     - [默认配置检查](/Keybird0/Kali-learning-notes/wiki/默认配置检查 "默认配置检查")
@@ -99,6 +103,8 @@
 - [密文登录](/Keybird0/Kali-learning-notes/wiki/密文登录 "密文登录")
 
 ##### 流量操作与隧道
+- [流量操作简介](/Keybird0/Kali-learning-notes/wiki/流量操作简介 "流量操作简介")
+- [简单端口转发和ssh隧道](/Keybird0/Kali-learning-notes/wiki/简单端口转发和ssh隧道 "简单端口转发和ssh隧道")
 
 ##### 拒绝服务
 - [简介](/Keybird0/Kali-learning-notes/wiki/简介%20%20%20 "简介")
@@ -125,7 +131,27 @@
     - [关于计算机取证](/Keybird0/Kali-learning-notes/wiki/关于计算机取证 "关于计算机取证")
     - [活取证](/Keybird0/Kali-learning-notes/wiki/活取证 "活取证")
     - [死取证](/Keybird0/Kali-learning-notes/wiki/死取证 "死取证")
-- **流量取证**
+- **日志及流量取证**
+    - [流量取证介绍](/Keybird0/Kali-learning-notes/wiki/流量取证介绍 "流量取证介绍")
+    - [流量取证实践](/Keybird0/Kali-learning-notes/wiki/流量取证实践 "流量取证实践")
+
+##### 报告
+- [渗透测试报告](/Keybird0/Kali-learning-notes/wiki/渗透测试报告 "渗透测试报告")
+
+##### 练习
+- **CTF**
+    - [CTF学习指导](/Keybird0/Kali-learning-notes/wiki/CTF学习指导 "CTF学习指导")
+    - [流量取证专项](/Keybird0/Kali-learning-notes/wiki/流量取证专项 "流量取证专项")
+- **靶场**
+    - [DVWA](/Keybird0/Kali-learning-notes/wiki/DVWA "DVWA")
+    - [sqli_lab](/Keybird0/Kali-learning-notes/wiki/sqli_lab "sqli_lab")
+    - [webug](/Keybird0/Kali-learning-notes/wiki/webug "webug")
+    - [Basic_Pentesting_1](/Keybird0/Kali-learning-notes/wiki/Basic_Pentesting_1 "Basic_Pentesting_1")
+    - [Basic_Pentesting_2](/Keybird0/Kali-learning-notes/wiki/Basic_Pentesting_2 "Basic_Pentesting_2")
+    - [内网渗透学习](/Keybird0/Kali-learning-notes/wiki/内网渗透学习 "内网渗透学习")
+
+##### 关于
+- [关于我](/Keybird0/Kali-learning-notes/wiki/关于我 "关于我")
 
 ---
 > 📅 最近更新: 2026年 | 基于 Kali 2024/2025+ Rolling Release
