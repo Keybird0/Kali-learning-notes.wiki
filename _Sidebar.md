@@ -154,4 +154,6 @@
 - [关于我](/Keybird0/Kali-learning-notes/wiki/关于我 "关于我")
 
 ---
-> 📅 最近更新: 2026年 | 基于 Kali 2024/2025+ Rolling Release
+> 📌 笔记最初于 2018 年编写，2026 年借助 AI 现代化升级
+>
+> 📅 基于 Kali 2024/2025+ Rolling Release
