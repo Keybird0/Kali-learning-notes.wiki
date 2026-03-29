@@ -23,8 +23,6 @@
  >
  > >  尝试破解系统防御机制，发现系统弱点。
  >
- > ​
- >
  > 注意：
  >
  > >  属于攻击型防护思维。
@@ -39,8 +37,13 @@
 
 ### 渗透测试标准
 
-> 参考： PETS (http://www.pentest-standard.org)
+> 参考标准与框架：
+> - **PTES** (http://www.pentest-standard.org) — 渗透测试执行标准
+> - **OWASP Testing Guide** (https://owasp.org/www-project-web-security-testing-guide/) — Web 安全测试指南
+> - **OSSTMM** (https://www.isecom.org/OSSTMM.3.pdf) — 开源安全测试方法论
+> - **NIST SP 800-115** — 信息安全技术测试和评估指南
 >
+> 渗透测试流程（PTES）：
 > 1. 前期交互（客户沟通，确定渗透测试范围，对应用系统渗透任务划分，包括支撑整个系统的各种软件组件）
 > 2. 情报收集（收集目标系统信息，被动收集与主动探测结合）
 > 3. 威胁建模（根据收集到的信息，确定最有效，最有可能成功的攻击途径）
@@ -70,21 +73,31 @@
 > 扫描器就是一切（不能忽略业务逻辑的漏洞。自动化技术扫描工具有它的适用范围，对业务逻辑的漏洞也是无能为力。而且扫描器应当是作为辅助工具）
 
 ## KALI介绍
-> 字面意思“黑色”，音译“咖利”，印度神话中最为黑暗和暴虐的黑色地母,是一个神话故事。 Kali Linux中的Kali用意猜测是取自“黑色”的意思。
+> 字面意思"黑色"，音译"咖利"，印度神话中最为黑暗和暴虐的黑色地母,是一个神话故事。 Kali Linux中的Kali用意猜测是取自"黑色"的意思。
 
 ### Kali Linux
 
-> + 基于Debian的发行版本，在其基础上添加了许多信息安全工具，用于渗透测试和安全审计
-> + 所有Linux发行版本都遵循的FHS标准目录结构（之前的BT pentest目录中工具分类困难，工具难以更新）
+> + 基于 **Debian** 的发行版本，在其基础上添加了许多信息安全工具，用于渗透测试和安全审计
+> + 所有Linux发行版本都遵循的FHS标准目录结构
 > + 定制内核（主要解决无线渗透测试出现各种错误的问题）
-> + 支持平台多，支持ARM，及手机平台（NetHunter），和树莓派这类微型电脑。
-> + Open Source Free-Offensive Security
+> + 支持平台广泛，支持 ARM（树莓派等）、手机平台（NetHunter）、WSL、Docker、云平台等
+> + Open Source Free — 由 Offensive Security (OffSec) 维护
+> + **Kali Purple**（2023年推出）：专注于防御性安全（蓝队），集成 Arkime、CyberChef、Elastic Security、GVM、TheHive 等工具
 
-### Kali Linux基本默认策略
+### Kali Linux 默认策略（2020.1+ 重大变更）
 
- > + 默认Root用户
- > + 默认关闭所有网络服务，自启动脚本默认关闭
- > + 更新升级策略（Debian + KALI官方）
+> + **⚠️ 不再默认使用 root 用户**：自 Kali 2020.1 起，默认使用普通用户 `kali`（密码 `kali`），需要 root 权限时使用 `sudo`
+> + 默认关闭所有网络服务，自启动脚本默认关闭
+> + 更新升级策略（Debian + KALI官方 Rolling Release 滚动更新）
+> + 使用 **systemd** 管理服务（取代旧版 init.d/update-rc.d）
+> + 默认桌面环境为 **Xfce**（自 2019.4 起，取代 GNOME）
 
 ## 最后要说的话
 > **实践**是最好的老师,Kali很强大,但不是全部,这仅仅是关于渗透测试的一个起点.要勤于动手,多多实践.
+>
+> 推荐在线实战平台：
+> - [HackTheBox](https://www.hackthebox.com/) — 高质量渗透测试靶场
+> - [TryHackMe](https://tryhackme.com/) — 新手友好的引导式学习
+> - [VulnHub](https://www.vulnhub.com/) — 可下载的离线靶机
+> - [PortSwigger Web Security Academy](https://portswigger.net/web-security) — Web 安全专项
+> - [OverTheWire](https://overthewire.org/wargames/) — Linux 与网络基础挑战

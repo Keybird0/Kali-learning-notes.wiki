@@ -1,110 +1,27 @@
 # w3af
 
+> ⚠️ **注意**：w3af 基于 Python 2 开发，Python 2 已于 2020 年停止维护。w3af 项目本身也已长期不活跃，**不建议在现代环境中使用**。
+>
+> **推荐替代工具**：
+> - [OWASP ZAP](https://www.zaproxy.org/) — 免费开源的 Web 应用安全扫描器
+> - [Burp Suite](https://portswigger.net/burp) — 业界标准的 Web 安全测试工具（社区版免费）
+> - [Nuclei](https://github.com/projectdiscovery/nuclei) — 基于模板的快速漏洞扫描器
+
 ## 0x01 简介
 
-## 0x02 安装
+w3af (Web Application Attack and Audit Framework) 曾是一个流行的开源 Web 应用安全扫描框架，支持 SQL 注入、XSS、文件包含等多种漏洞的自动化检测。
+
+## 0x02 历史安装方式（仅供参考）
+
+以下为旧版安装方式，**现代 Kali 中不再可用**：
+
 ```
 cd /opt/
-apt install python-pip
-pip install -upgrade pip
-```
-```
 git clone https://github.com/andresriancho/w3af.git
+cd w3af
+./w3af_console
 ```
-注意:
-这里我自己遇到了一个报错.(出现这个问题可以检查一下当前目录是否还有足够的空间,后面检查发现是当前目录没有足够存储空间造成的)
-![](/Keybird0/Kali-learning-notes/wiki/images/010/20180210-03e073f0.png)  
-这里参考了别人的处理办法.
-> 这是由于git默认缓存大小不足导致的，使用下面的命令增加缓存大小
-```
-$ git config --global http.postBuffer 2000000000
-```
-之后再clone就正常了.
-
-继续执行命令
-```
-cd /w3af
-./w3af_gui
-这里会显示需要安装的依赖项,和安装依赖文件,在/tmp/w3af_dependency_install.sh
-可以执行:
-/tmp/w3af_dependency_install.sh
-但是这样还是会有依赖项错误,所以可以先不执行
-```
-
-
-```
-apt-get build-dep python-lxml
-apt-get install libssl-dev
-pip install pybloomfiltermmap==0.3.15
-```
-然后
-```
-vim /opt/w3af/w3af/core/controllers/dependency_check/requirements.py
-修改PIPDependency(‘pybloomfilter’, ‘pybloomfiltermmap’, ‘0.3.14’)
-为
-PIPDependency(‘pybloomfilter’, ‘pybloomfiltermmap’, ‘0.3.15’)
-
-vim w3af/core/controllers/dependency_check/platforms/mac.py
-同样的
-MAC_CORE_PIP_PACKAGES.remove(PIPDependency(‘pybloomfilter’, ‘pybloomfiltermmap’, ‘0.3.15’)
-```
-这时再执行
-```
-/tmp/w3af_dependency_install.sh
-```
-应该就没有报错了,但是执行
-```
-/opt/w3af/w3af_gui
-```
-还是会报错,一个一个解决.
-![](/Keybird0/Kali-learning-notes/wiki/images/010/20180213-f3e025b3.png)  
-
-处理方式
-```
-geany /usr/local/lib/python2.7/dist-packages/OpenSSL/SSL.py
-把这几行注释掉.
-```
-![](/Keybird0/Kali-learning-notes/wiki/images/010/20180213-40292743.png)  
-再有报错
-![](/Keybird0/Kali-learning-notes/wiki/images/010/20180213-46546659.png)  
-处理方式
-```
-apt install graphviz
-```
-还有报错
-![](/Keybird0/Kali-learning-notes/wiki/images/010/20180213-e21da77e.png)  
-处理方式:
-```
-wget http://ftp.br.debian.org/debian/pool/main/p/pywebkitgtk/python-webkit_1.1.8-3_amd64.deb
-然后
-dpkg -i python-webkit_1.1.8-3_amd64.deb
-报依赖项错误,apt install -f 再执行还是报错,于是手动安装依赖项
-```
-```
-wget http://ftp.br.debian.org/debian/pool/main/w/webkitgtk/libjavascriptcoregtk-1.0-0_2.4.11-3_amd64.deb
-wget http://ftp.br.debian.org/debian/pool/main/p/python-support/python-support_1.0.15_all.deb
-wget http://ftp.br.debian.org/debian/pool/main/w/webkitgtk/libwebkitgtk-1.0-0_2.4.11-3_amd64.deb
-
-dpkg -i libjavascriptcoregtk-1.0-0_2.4.11-3_amd64.deb
-dpkg -i python-support_1.0.15_all.deb
-dpkg -i libwebkitgtk-1.0-0_2.4.11-3_amd64.deb
-```
-```
-dpkg -i python-webkit_1.1.8-3_amd64.deb
-还报错,但是执行apt install -f 之后可以自动修复依赖项,这时再执行
-dpkg -i python-webkit_1.1.8-3_amd64.deb
-```
-
-这时再执行
-```
-/opt/w3af/./w3af_console
-/opt/w3af/w3af_gui
-```
-应该都是OK的.但是,先前已经安装的环境不一,不排除同样的步骤也安装不成功.总之,根据报错信息,一步步处理,应该没有问题.
-![](/Keybird0/Kali-learning-notes/wiki/images/010/20180213-3663be22.png) 
- 
-
-
-
 
 ## 0x03 使用
+
+> 由于该工具已弃用，建议转向上述推荐的替代工具学习。

@@ -1,343 +1,275 @@
 # Kali环境配置优化
 
+> ⚠️ 以下内容基于 Kali 2024/2025+ (Rolling Release) 版本，默认使用 `kali` 普通用户，需要 root 权限时使用 `sudo`。
+
 ### 1. 网络配置
->　如果网络已经满足需要，可以不做更改．
-```shell
-临时：
-# dhclient eth0       //用来通过 dhcp 协议配置本机的网络接口
-# ifconfig     查看现在的ip地址
-# ifconfig eth0 192.168.1.10/24        // 配置ip地址
-# route add default gw 192.168.1.1     //设置默认路由
-# netstat -nr    //拒绝显示别名，能显示数字的全部转化成数字。显示路由信息，路由表
-# route add -net 172.16.0.0/24 gw 192.168.1.100 eth0     //添加路由
-固定：
-//DNS：
-# vi /etc/resolv.conf     //配置dns服务器连接
-domain
-nameserver 10.10.10.1
-nameserver 114.114.114.114
-//配置静态网卡ip地址
-# vi /etc/network/interfaces     //配置静态网卡ip地址
-auto eth0
-iface eth0 inet static
-address 192.168.0.3
-netmask 255.255.255.0
-gateway 192.168.0.254
-dns-nameservers 192.168.1.1 192.168.1.2
-up route add -net 172.16.5.0/24 gw 192.168.10.100 eth1
-down route del-net 172.24.0.0/24
-```
 
-### 2.更改下载源,更新软件
->  更改理由: 原版的更新源是国外的下载慢,似乎新版本Kali能自动选择国内源下载了,所以可以选择忽略这一步.
->  推荐使用[清华源](https://mirrors.tuna.tsinghua.edu.cn/kali/),[华中科大](https://mirrors.ustc.edu.cn/help/kali.html)的也都不错.
+> 现代 Kali 默认使用 NetworkManager 管理网络，大多数情况下自动配置即可。
 
 ```shell
- vi /etc/apt/sources.list      //更改软件源
+# 查看网络接口和 IP（ip 命令取代了旧版 ifconfig）
+ip addr show
+ip route show
 
-#中科大kali源
-deb http://mirrors.ustc.edu.cn/kali kali main non-free contrib
-# deb-src http://mirrors.ustc.edu.cn/kali kali main non-free contrib
-deb http://mirrors.ustc.edu.cn/kali-security kali/updates main contrib non-free
+# 临时配置（使用 ip 命令）
+sudo ip addr add 192.168.1.10/24 dev eth0
+sudo ip route add default via 192.168.1.1
+
+# 使用 nmcli 管理网络（推荐）
+nmcli device status                    # 查看设备状态
+nmcli connection show                  # 查看连接
+nmcli connection modify "Wired connection 1" \
+  ipv4.method manual \
+  ipv4.addresses 192.168.1.10/24 \
+  ipv4.gateway 192.168.1.1 \
+  ipv4.dns "8.8.8.8 114.114.114.114"
+nmcli connection up "Wired connection 1"  # 应用配置
+
+# DNS 配置（现代系统由 NetworkManager 管理，不建议直接编辑 resolv.conf）
+# 如需手动指定 DNS，通过 nmcli 设置或编辑连接配置文件
 ```
-> 更新软件
-> `apt-get install update && apt-get upgrade && apt-get dist-upgrade`
 
-**注意**
-如果出现签名错误可以先执行如下命令
-```
-apt-key adv --keyserver hkp://keys.gnupg.net --recv-keys ED444FF07D8D0BF6
+> **注意**：`ifconfig`、`route`、`netstat` 等命令属于 net-tools 包，现代 Kali 默认不再预装，已被 `ip`、`ss` 等 iproute2 工具取代。如需使用旧命令：`sudo apt install net-tools`
 
-ED444FF07D8D0BF6为报错信息中的不受信任签名ID.
-```
+### 2. 更改下载源，更新软件
 
-### 3.安装一些常用软件及工具
-> 1. 中文输入法, 可以直接apt安装google Pinyin, 也可以去搜狗官网下载deb安装包,然后`apt-get install fcitx && dpkg -i sogou.deb` 如果出错则执行`apt install -f` 然后再执行一次 `dpkg -i sougou.deb`, 虽然还是报错,重启发现可以用了.终端输入`fcitx-config-gtk3`即可进行配置
+> Kali 现在能自动选择较快的镜像，通常无需手动修改。如需手动配置国内源：
 
-> 2. 其它常用软件推荐(部分软件已在新版kali中去除或更名,按需选择吧)
 ```shell
-smplays ibus ibus-pinyin flashplugin-nonfree gdebi amule pbittorrent geany stardict meld ttf-wq-microhei kchmviewer freemind netspeed mtr filezilla filezilla-common chromium monodevelop mono-gmcs
+sudo vi /etc/apt/sources.list
+
+# Kali Rolling 源格式（注意：组件名已更新，包含 non-free-firmware）
+deb https://mirrors.tuna.tsinghua.edu.cn/kali kali-rolling main non-free non-free-firmware contrib
+# deb-src https://mirrors.tuna.tsinghua.edu.cn/kali kali-rolling main non-free non-free-firmware contrib
 ```
 
-> 3. Firefox插件推荐(部分已下架)
-> ```
-> flashgot、atuoproxy、Tamper Data、cookie importer、Cookies manger、User Agent
-> Swircher、HackerBar、Live http header、Firebug、Download YouTube Videos as MP4、Flagfox、hashr 、 Sql inject me 、 Xss me
+> 推荐国内源：
+> - [清华源](https://mirrors.tuna.tsinghua.edu.cn/kali/)
+> - [中科大源](https://mirrors.ustc.edu.cn/kali/)
+> - [阿里云源](https://mirrors.aliyun.com/kali/)
+
+```shell
+# 更新软件
+sudo apt update && sudo apt full-upgrade -y
+
+# 自动清理旧包
+sudo apt autoremove -y && sudo apt autoclean
+```
+
+> **注意**：如果出现 GPG 签名错误：
+> ```shell
+> wget -q -O - https://archive.kali.org/archive-key.asc | sudo apt-key add -
+> # 或使用新方式
+> sudo wget https://archive.kali.org/archive-key.asc -O /etc/apt/trusted.gpg.d/kali-archive-key.asc
 > ```
 
+### 3. 安装常用软件及工具
 
-### 4. 虚拟机安装Kali必备
+> Kali 提供了元包（metapackage）来批量安装工具，推荐按需安装：
+
 ```shell
-​新版Vmware在如何进行VMware用户工具的安装上，也做出了一个不同以往的改变。
-截至2015年9月，VMware已经发出建议，对于使用VMware客户端的用户，都要求用open-vm-tools自带的工具软件包来代替原先的软件包。在最新的Kali Rolling内核下，安装包都能正常运行，并且看到了一些用户所需要的功能，如：文件复制，使用剪贴板进行复制，粘贴，以及自动调整屏幕等，都能很好地实现。在Kali Rolling视图中安装open-vm-tools的代码如下：
-# apt-get update
-# apt-get install open-vm-tools-desktop fuse
-# reboot
+# 最常用的工具集
+sudo apt install -y kali-tools-top10
+
+# 默认工具集（等同于默认安装）
+sudo apt install -y kali-linux-default
+
+# 大型工具集
+sudo apt install -y kali-linux-large
+
+# 中文输入法（推荐 fcitx5 + 中文输入法引擎）
+sudo apt install -y fcitx5 fcitx5-chinese-addons
+# 或安装 ibus
+sudo apt install -y ibus ibus-libpinyin
 ```
 
-### 5.java环境的配置
+> 其他常用软件：
+> ```shell
+> # 开发工具
+> sudo apt install -y git vim tmux curl wget jq
+>
+> # 浏览器
+> sudo apt install -y chromium firefox-esr
+>
+> # 文件管理
+> sudo apt install -y thunar filezilla
+> ```
+
+> 浏览器插件推荐（Firefox / Chrome）：
+> - **FoxyProxy** — 代理切换
+> - **Wappalyzer** — 识别网站技术栈
+> - **HackBar** — 安全测试辅助
+> - **Cookie-Editor** — Cookie 管理
+> - **User-Agent Switcher** — UA 切换
+
+### 4. 虚拟机增强工具
+
 ```shell
-下载:
-  http://java.sun.com/javase/downloads/index.jsp
+# VMware 用户
+sudo apt update
+sudo apt install -y open-vm-tools-desktop fuse3
+sudo reboot
 
-解包拷贝:
-  tar xf jdk-9.0.4_linux-x64_bin.tar.gz
-  mv jdk-9.0.4/ /opt/
+# VirtualBox 用户
+sudo apt update
+sudo apt install -y virtualbox-guest-x11
+sudo reboot
+```
 
+### 5. Java 环境配置
 
-  cd /usr/bin
-注意: 下面指令在/usr/bin目录执行
-安装注册:
-update-alternatives --install /usr/bin/java java /opt/jdk-9.0.4/bin/java 1
-update-alternatives --install /usr/bin/javac javac /opt/jdk-9.0.4/bin/javac 1
-作默认设置使生效:
-update-alternatives --set java /opt/jdk-9.0.4/bin/java
-update-alternatives --set javac /opt/jdk-9.0.4/bin/javac
+```shell
+# 推荐使用 apt 安装 OpenJDK（当前 LTS 版本为 JDK 21）
+sudo apt update
+sudo apt install -y default-jdk
 
-验证:
+# 验证
 java -version
+javac -version
+
+# 如需安装特定版本
+sudo apt install -y openjdk-21-jdk
+
+# 如需管理多个 Java 版本
+sudo update-alternatives --config java
+sudo update-alternatives --config javac
 ```
 
-应该是这样的:
-![](/Keybird0/Kali-learning-notes/wiki/images/001/20180122-b6cd93b2.png)
+### 6. GPU 驱动安装
 
-
-### 6.显卡驱动安装
 ```shell
-GPU的用途:
-用于计算
+# NVIDIA 驱动安装
+sudo apt update
+sudo apt full-upgrade -y
+sudo apt install -y nvidia-driver nvidia-cuda-toolkit
 
-主要GPU种类：
-  Nvidia
-  Ati
+# 重启
+sudo reboot
 
-Nvidia驱动安装为例:
-  apt-get update
-  apt-get dist-upgrade
-  apt-get install -y linux-headers-$(uname -r)
-  apt-get install nvidia-kernel-dkms
-  sed 's/quiet/quiet nouveau.modeset=0/g' -i /etc/default/grub
-  update-grub
-  reboot
-
-  验证:
-  glxinfo | grep -i "direct rendeing"
-       direct rendeing:Yes
+# 验证
+nvidia-smi
 ```
 
-### 7.无线网卡补丁:
-> **注意**:新版Kali内核已经集成无线驱动补丁.应该只有kali 1.0才需要这个步骤.
+> 官方文档：[https://www.kali.org/docs/general-use/install-nvidia-drivers-on-kali-linux/](https://www.kali.org/docs/general-use/install-nvidia-drivers-on-kali-linux/)
+
+### 7. 服务管理（systemd）
+
+> 现代 Kali 使用 **systemd** 管理服务，取代了旧版的 init.d 和 update-rc.d。
+
 ```shell
-    cd /usr/src/
-    wget http://www.kernel.org/pub/linux/kernel/projects/backprots/stable/v3.12/backports-3.12-1.tar.bz2  // v3.12为内核版本号
-    tar xvf backport-3.12-1.tar.bz2
-    cd backports-3.12-1
-    opt-get install patch
-    wget http://patches.aircrack.org/mac80211.compat08082009.wl_frag+ack_v1.patch
-    patch -p1 < mac80211.compat08082009.wl_frag+ack_v1.patch
-    apt-get install libncurses5-dev
-    airmon-ng  （查看驱动）
-    mack defconfig-ath9k
-    mack && mack install
+# 启动/停止/重启服务
+sudo systemctl start ssh
+sudo systemctl stop ssh
+sudo systemctl restart ssh
+
+# 查看服务状态
+sudo systemctl status ssh
+
+# 开机自启 / 取消开机自启
+sudo systemctl enable ssh
+sudo systemctl disable ssh
+
+# 查看所有服务
+systemctl list-units --type=service
+
+# 查看开机自启的服务
+systemctl list-unit-files --type=service --state=enabled
 ```
 
 ### 8. 并发线程限制
 
-```
-当前shell窗口有效：
-ulimit -a  #查看当前状态
-ulimit -s 100 #限制堆栈大小
-ulimit -m 5000 -v 5000
-#Linux系统中一切都是文件，运行中的文件叫做进程
-ulimit -n 800000
+```shell
+# 查看当前限制
+ulimit -a
 
-全局配置文件 ：/etc/security/limits.conf
-      <domain><type><item><value>
+# 临时修改（当前 shell 有效）
+ulimit -n 800000     # 最大文件描述符数
 
-笔记本模式脚本：
-#!/bin/bash
-
- currentMode=$(cat /proc/sys/vm/laptop_mode)
-
- if[$courrentMode -eq 0]
- then
- echo "5"> /proc/sys/vm/laptop_mode
- echo "Laptop Mode Enabled"
- else
- echo "0"> /proc/sys/vm/laptop_mode
- echo "Laptop Mode Enabled"
- fi
-
+# 永久修改：编辑 /etc/security/limits.conf
+# <domain> <type> <item> <value>
+# *        soft   nofile  65535
+# *        hard   nofile  65535
 ```
 
- ### 9.节电设置
+### 9. 代理配置
 
- > 理由:
- >
- >   渗透测试系统耗电较大
- >   为了延长电池的寿命
- >
- > 主要操作:
- >
- >      1.无操作挂起、关闭显示器
- >      2.降低显示器亮度
- >      3.不使用时关闭无线网卡
- >      4.开启硬盘省电选项
- >         hdparm -i/dev/sda if AdvancedPM=yes then hdparm -B 1 -S 12/dev/sda
- >      5.启动笔记本模式
- >
- > 点击root----->系统设置----->电源
- > 在此时间内无操作则挂起：10分钟
- > 关闭屏幕
- >
- > 笔记本模式脚本：
- >
- > ```shell
- > #!/bin/bash
- >
- >  currentMode=$(cat /proc/sys/vm/laptop_mode)
- >
- >  if[$courrentMode -eq 0]
- >  then
- >  echo "5"> /proc/sys/vm/laptop_mode
- >  echo "Laptop Mode Enabled"
- >  else
- >  echo "0"> /proc/sys/vm/laptop_mode
- >  echo "Laptop Mode Enabled"
- >  fi
- > ```
+> 渗透测试中常需要使用代理来保护隐私或绕过限制。
 
- ###  10.服务开关
- ```shell
+```shell
+# proxychains-ng（强烈推荐）
+sudo apt install -y proxychains4
 
-  Kali linux 默认未开启所有网络服务
-  update-rc.d ssh default
-      update-rc.d ssh start 20 2 3 4 5 .stop 20 0 1 6
-      运行级别 0 — 6
-      update-rc.d A defaults 80 20
-      update-rc.d A defaults 90 10
-  /etc/init.d/ssh start
+# 编辑配置
+sudo vi /etc/proxychains4.conf
+```
 
-  0表示关机，6表示重启，1表示单用户模式，2345表示多用户模式
+> proxychains4 配置要点：
+> ```
+> # 代理模式（三选一，取消对应注释）
+> dynamic_chain    # 动态代理，自动跳过失效节点
+> # strict_chain   # 严格按顺序，所有节点必须可用
+> # random_chain   # 随机选择代理节点
+>
+> proxy_dns        # DNS 也走代理
+>
+> # 代理列表（文件末尾添加）
+> [ProxyList]
+> socks5 127.0.0.1 1080
+> # http 127.0.0.1 8080
+> ```
 
-  /etc/init.d/    //这里有大量的服务启动脚本
-  cd /etc/init.d/ && ./ssh start     //打开ssh
+```shell
+# 通过代理运行命令
+proxychains4 nmap -sT -Pn 192.168.1.1
+proxychains4 curl https://example.com
 
-  update-rc.d ssh defaults      下次启动重新开启
+# 全局环境变量代理（可选，添加到 ~/.bashrc 或 ~/.zshrc）
+export http_proxy="http://127.0.0.1:8080"
+export https_proxy="http://127.0.0.1:8080"
+export all_proxy="socks5://127.0.0.1:1080"
 
-  init 6  // 重启操作系统
-  init 0  // 关闭操作系统
- ```
+# APT 代理配置（可选）
+# 创建 /etc/apt/apt.conf.d/proxy.conf
+# Acquire::http::Proxy "http://127.0.0.1:8080/";
+# Acquire::https::Proxy "http://127.0.0.1:8080/";
+```
 
-### 11.翻墙与代理
-   > GFW长城防火墙
-   >  禁： facebook、youttube 、 google 等,导致很多信息来源被堵
-   >
-   > 翻墙方式:
-   >
-   > + http代理
-   >
-   > + socks代理
-   >
-   >   ```
-   >      安装Shadowsocks
-   >      先添加源:
-   >
-   >      在/etc/apt/sources.list 最后加上
-   >      deb http://ppa.launchpad.net/hzwhuang/ss-qt5/ubuntu devel main
-   >
-   >      然后
-   >      apt-get update&&apt-get install shadowsocks-qt5
-   >
-   >      如果出现证书错误:
-   >      则先执行:
-   >      gpg --keyserver pgpkeys.mit.edu --recv-keys 6DA746A05F00FA99
-   >      gpg -a --export 6DA746A05F00FA99 | sudo apt-key add -
-   >      然后再apt update
-   >   ```
-   >
-   > + ssh隧道
-   >
+> **Tor 匿名网络**：
+> ```shell
+> sudo apt install -y tor
+> sudo systemctl start tor
+> # Tor 默认 SOCKS5 代理端口为 9050
+> proxychains4 curl https://check.torproject.org
+> ```
 
-   > + VPN
-   > + 改host，目前IPv6可用
-   >
-   > ​
-   >
-   > 工具：
-   >
-   > + Goagent（https://github.com/gosgent/gosgent、替换：https://github.com/XX-net/XX-Net）
-   > + Tor （可参考：http://www.jianshu.com/p/4c2d7e38bfcf， 官网：[https://www.torproject.org/projects/torbrowser.html](https://link.jianshu.com/?t=https://www.torproject.org/projects/torbrowser.html)）
-   >
-   > ​
-   >
-   > 翻墙理由：
-   >
-   > + 加密通信
-   >
-   > + 隐藏来源
-   >
-   > + 突破网络封锁
-   >
-   >   ​
-   >
-   > **注意**
-   >
-   > + 不要触及敏感地带
-   >
-   > + 不要从事非法活动
-   >
-   > ```shell
-   > 配置好代理GoAgent或影梭之后
-   > 代理设置
-   > /etc/apt/apt.conf
-   >    Acquire::ftp::Proxy "ftp://127.0.0.1:8087/";
-   >    Acquire::http::Proxy "http://127.0.0.1:8087/";
-   >    Acquire::https::Proxy "http://127.0.0.1:8087/";
-   >    Acquire::socks::Proxy "http://127.0.0.1:8087/";
-   > ```
-   >
-   > ```shell
-   > 默认系统要求代理
-   > /etc/bash.bashrc
-   >    export ftp_proxy="ftp://user:password@proxyIP:port"
-   >    export http_proxy="ftp://user:password@proxyIP:port"
-   >    export https_proxy="ftp://user:password@proxyIP:port"
-   >    export socks_proxy="ftp://user:password@proxyIP:port"
-   >    如：export socks_proxy="ftp://127.0.0.1:1080"
-   > ```
-   >
-   > ​
-   >
-   > ```shell
-   > 代理链(proxychains 强烈推荐)
-   > 公开的代理服务器
-   > 配置代理链
-   > vi /etc/proxychains.conf
-   >
-   >
-   > dynamic_chain  动态代理
-   > strict_chain  静态代理
-   > random_chain  按顺序代理
-   >
-   > chain-len  代理长度，只对random_chain有效
-   > proxy_dns   dns代理
-   >
-   > 详细的配置说明列表:
-   > 属性	说明	配置
-   > dynamic_chain	按照列表中出现的代理服务器的先后顺序组成一条链,如果有代理服务器失效，则自动将其排除，但至少要有一个是有效的.	默认#未开启
-   > strict_chain	按照后面列表中出现的代理服务器的先后顺序组成一条链,要求所有的代理服务器都是有效的.	默认开启
-   > random_chain	列表中的任何一个代理服务器都可能被选择使用,这种方式很适合网络扫描操作(参数chain_len只对random_chain有效).	默认#未开启
-   > proxy_dns	代理dns请求	默认开启
-   > ProxyList	添加代理列表,如http、socks4/5、auth user/pass	默认 其他未说明的默认即可，这里就本次环境进行简单配置.proxychains给出的三种模式，选择strict_chain默认的，proxy_dns默认是开启的,如果出错就改为google dns 8.8.8.8测试哈(Tips:这功能应该类似远程管理软件的功能,自己搭建dns解析,然后在跳vpn,速度是有点慢些,但是安全性高点),不会的就默认
-   >
-   > proxychains nmap -p80 211.144.145.0/24
-   > ```
-   > 配置样例(/etc/proxychains.conf):
-   > ```shell
-   > dynamic_chain
-   > proxy_dns
-   > tcp_read_time_out 15000
-   > tcp_connect_time_out 8000
-   > socks5 	127.0.0.1 1080
+### 10. Shell 配置
+
+> Kali 2020.4+ 默认 shell 已从 Bash 切换为 **Zsh**，使用 oh-my-zsh 框架。
+
+```shell
+# 确认当前 shell
+echo $SHELL
+
+# 如需切换回 bash
+chsh -s /bin/bash
+
+# Zsh 自定义配置文件
+vi ~/.zshrc
+```
+
+### 11. 节电设置（笔记本用户）
+
+> 渗透测试系统耗电较大，笔记本用户建议：
+> 1. 设置无操作挂起和关闭显示器
+> 2. 降低显示器亮度
+> 3. 不使用时关闭无线网卡
+> 4. 安装 TLP 电源管理工具：
+
+```shell
+sudo apt install -y tlp tlp-rdw
+sudo systemctl enable tlp
+sudo systemctl start tlp
+
+# 查看电池状态
+sudo tlp-stat -b
 ```

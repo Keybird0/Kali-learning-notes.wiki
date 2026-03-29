@@ -73,14 +73,8 @@
 
 ##### Web渗透
 - [web渗透简介及基础知识](/Keybird0/Kali-learning-notes/wiki/web渗透简介及基础知识 "web渗透简介及基础知识")
-- **侦查工具**
-    - [Httrack](/Keybird0/Kali-learning-notes/wiki/Httrack "Httrack")
 - **扫描工具**
     - [Nikto](/Keybird0/Kali-learning-notes/wiki/Nikto "Nikto")
-    - [Vega](/Keybird0/Kali-learning-notes/wiki/Vega "Vega")
-    - [Skipfish](/Keybird0/Kali-learning-notes/wiki/Skipfish "Skipfish")
-    - [w3af](/Keybird0/Kali-learning-notes/wiki/w3af "w3af")
-    - [arachni](/Keybird0/Kali-learning-notes/wiki/arachni "arachni")
     - [owasp-Zap](/Keybird0/Kali-learning-notes/wiki/owasp-Zap "owasp-Zap")
     - [SQLMAP](/Keybird0/Kali-learning-notes/wiki/SQLMAP "SQLMAP")
 - **手动漏洞挖掘**
@@ -133,6 +127,5 @@
     - [死取证](/Keybird0/Kali-learning-notes/wiki/死取证 "死取证")
 - **流量取证**
 
-
-﹊﹊﹊﹊﹊﹊﹊﹊﹊﹊  
-**This wiki is created by [[amWiki](https://amwiki.org)]**
+---
+> 📅 最近更新: 2026年 | 基于 Kali 2024/2025+ Rolling Release

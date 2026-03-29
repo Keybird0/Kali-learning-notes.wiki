@@ -1,82 +1,137 @@
 # 熟悉Kali环境
 
-### 这里我们主要学习熟悉linux的命令环境及简单Bash脚本的编写
+### 这里我们主要学习熟悉 Linux 的命令环境及简单 Bash/Zsh 脚本的编写
+
+> ⚠️ Kali 2020.4+ 默认 shell 为 Zsh（兼容大部分 Bash 语法），且默认不再使用 root 用户，需要时使用 `sudo`。
 
 #### 1. 必修指令
+
 ```shell
-ls、cd、pwd、cat、more、tail、cp、rm、top、ps、greg、ifconfig、netstat、awk、sort、route、mount、dmesg、find、whereis、echo、vi
+# 文件操作
+ls, cd, pwd, cat, less, head, tail, cp, mv, rm, mkdir, find, locate
+
+# 进程管理
+top, htop, ps, kill, jobs, bg, fg
+
+# 网络（现代命令优先）
+ip addr, ip route, ss, curl, wget, dig, nslookup
+
+# 文本处理
+grep, awk, sed, sort, uniq, cut, wc, tr, jq
+
+# 系统信息
+uname, whoami, id, hostname, df, du, free, lsb_release
+
+# 编辑器
+vi/vim, nano
+
+# 权限与用户
+chmod, chown, sudo, su
 ```
 
-#### 2. 管道符
+> **注意**：旧版命令与现代替代：
+> | 旧命令 | 现代替代 | 说明 |
+> | --- | --- | --- |
+> | `ifconfig` | `ip addr` | 查看网络接口 |
+> | `route` | `ip route` | 查看/管理路由 |
+> | `netstat` | `ss` | 查看网络连接 |
+> | `arp` | `ip neigh` | 查看 ARP 缓存 |
+>
+> 如需使用旧命令：`sudo apt install net-tools`
+
+#### 2. 管道符与重定向
+
 ```shell
-|、 &、 &&、 |、 ||、 >、 >>
+|      # 管道，将前一个命令的输出传给后一个命令
+&      # 后台运行
+&&     # 前一个命令成功才执行后面的
+||     # 前一个命令失败才执行后面的
+>      # 输出重定向（覆盖）
+>>     # 输出重定向（追加）
+<      # 输入重定向
+2>     # 错误输出重定向
+2>&1   # 将标准错误合并到标准输出
 ```
 
-#### 3.一些例子
+#### 3. 常用操作示例
+
 ```shell
-# ps -aux //显示其他用户启动的程序(a)；查看系统中属于自己的进程(x)；启动这个进程的用户和它启动的时间(u)
-# grep ssh /etc/passwd      //搜索只含shh字符串的信息
-# ifconfig eth0 down                 //down掉eth0网卡
-# macchanger -m 00:11:11:11:11:11 eth0    //修改mac地址
-# ifconfig eth0 up      //打开网卡
-# cat /etc/resolv.conf
-# netstat -pantu | egrep -v '0.0.0.0|::::'           //显示外网ip地址
-# netstat -pantu | egrep -v '0.0.0.0|::::'| awk '{print $5}'      //只显示第五列的ip地址
+# 查看进程
+ps aux | grep ssh
 
-# netstat -pantu | egrep -v '0.0.0.0|::::'| awk '{print $5}'| egrep -v 'and|address'     //只显示第五列的ip地址不包含and和adress
+# 查看网络连接（现代方式）
+ss -tunlp                                  # 查看所有监听端口
+ss -tunp | grep -v '127.0.0.1\|::1'       # 查看外部连接
 
-# netstat -pantu | egrep -v '0.0.0.0|::::'| awk '{print $5}'| egrep -v 'and|address | cut -d ':' -f 1 | sort | uniq >> ip
-//只显示第五列的ip地址,不包含and和adress,只显示一行,新的ip地址追加到ip文件上
+# 提取外部连接 IP
+ss -tn | awk '{print $5}' | grep -v 'Local\|Address' | cut -d: -f1 | sort -u
 
-# mount -o loop kali.iso /media/cdrom     //kali.iso操作系统挂载到/media/cdrom目录中
+# 修改 MAC 地址
+sudo ip link set eth0 down
+sudo macchanger -r eth0                    # 随机 MAC
+sudo ip link set eth0 up
 
-# tail  /var/log/messages      // 查看messages
+# 挂载 ISO
+sudo mount -o loop kali.iso /media/cdrom
 
-# demsg # 同cat /var/log/messages
+# 文件查找
+find / -iname "nmap" 2>/dev/null           # 不区分大小写查找
+find . -name "*.conf" -exec cp {} /tmp/ \;
+which nmap                                  # 查找可执行文件位置
+whereis nmap                                # 查找二进制/源码/手册
 
-# find / -iname nmap        //不区分大小写找Nmap
-# find . -name "ps*" -exec cp {} /tmp/{}.bak \;   //搜索的结果复制到tmp目录下
+# 查看系统日志（systemd journal）
+journalctl -xe                             # 查看最近日志
+journalctl -u ssh                          # 查看 ssh 服务日志
+```
 
-# whereis -b namp      //查找nmap二进制的执行文件
+#### 4. Shell 脚本编写
 
-管道：
-# cd /etc/passwd & grep ssl    //&前后两个运用都会一次被运用
-# cd aaa && ls   //前一个为真，下一个才执行
-# cd aaa || ls  //前一个命令不成功，才继续执行后面的指令
-
-
-shell脚本编写：
-
-99成法表：
+```bash
 #!/bin/bash
-for n in `seq 9`
-do
- for m in `seq $n`
- do
-  echo -n "$m*$n=" `expr $m \* $n`" "
- done
- echo
+
+# 99 乘法表
+for n in $(seq 9); do
+    for m in $(seq $n); do
+        printf "%d*%d=%-4d" $m $n $((m * n))
+    done
+    echo
 done
+```
 
-ping一个c段：
+```bash
 #!/bin/bash
-for n in `seq 254`
-do
-    ping 192.168.0.$n -c 1 | grep ttl | awk '{print $4}' | awk -F : '{print $1}'
+
+# Ping 扫描一个 C 段
+subnet="${1:-192.168.0}"
+for n in $(seq 1 254); do
+    ping -c 1 -W 1 "$subnet.$n" 2>/dev/null | grep "ttl=" | awk '{print $4}' | tr -d ':' &
 done
+wait
+echo "扫描完成"
+```
 
-
-切分ip，端口，文本文件
+```bash
 #!/bin/bash
-A=`cat ip.txt`
-for B in $A:
-do
-    n=`echo $B | wc -L`
-    if [ $n -gt 6 ] ; then  #ip的长度大于6
-        ip=$B
+
+# 从文件读取目标并使用 nmap 扫描
+while IFS= read -r line; do
+    if [[ "$line" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+        ip="$line"
     else
-        port=$B
-        nmap -p$port -sV $ip
+        port="$line"
+        nmap -p"$port" -sV "$ip"
     fi
-done
+done < targets.txt
+```
+
+#### 5. 常用快捷键
+
+```
+Ctrl+C    中断当前命令
+Ctrl+Z    挂起当前命令（可用 bg/fg 恢复）
+Ctrl+D    退出当前 shell
+Ctrl+L    清屏
+Ctrl+R    搜索历史命令
+Tab       自动补全
 ```
